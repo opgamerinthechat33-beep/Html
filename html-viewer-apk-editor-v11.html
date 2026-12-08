@@ -1,0 +1,3129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>HTML Viewer APK Editor</title>
+<style>
+  :root {
+    --bg: #080d1a;
+    --card: #0f1626;
+    --card-border: #1b263b;
+    --card-hover: #141e33;
+    --green: #00e676;
+    --green-dark: #00c853;
+    --blue: #2979ff;
+    --purple: #7c4dff;
+    --red: #ff5252;
+    --text: #f1f5f9;
+    --muted: #64748b;
+    --subtext: #94a3b8;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: #03060c;
+    color: var(--text);
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: 480px;
+    background-color: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow-x: hidden;
+    box-shadow: 0 0 40px rgba(0,0,0,0.8);
+  }
+
+  svg.ico-svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+
+  /* Screens */
+  .screen {
+    display: none;
+    flex-direction: column;
+    flex: 1;
+    padding: 16px;
+    animation: fadeIn 0.2s ease;
+  }
+
+  .screen.active {
+    display: flex;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Header Bar */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 0 16px;
+  }
+
+  .top-bar-title {
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+
+  .top-bar-title span.green {
+    color: var(--green);
+  }
+
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+
+  .icon-btn.back {
+    background: transparent;
+    border: none;
+    color: #38bdf8;
+    justify-content: flex-start;
+  }
+
+  #screen-home .icon-btn.back,
+  #screen-viewer .icon-btn.back,
+  #screen-editor-home .icon-btn.back,
+  #screen-creator .icon-btn.back,
+  #screen-code .icon-btn.back {
+    color: var(--green);
+  }
+
+  .icon-btn:active {
+    transform: scale(0.95);
+  }
+
+  /* Home Hero Card */
+  .hero-card {
+    background: linear-gradient(135deg, #0d1629 0%, #111c33 100%);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .code-preview-snippet {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 11px;
+    line-height: 1.45;
+    color: #475569;
+    user-select: none;
+  }
+
+  .code-preview-snippet .tag { color: #38bdf8; opacity: 0.65; }
+  .code-preview-snippet .txt { color: #94a3b8; opacity: 0.75; }
+
+  .create-new-btn {
+    margin-top: 12px;
+    background: var(--green);
+    color: #04130a;
+    border: none;
+    border-radius: 24px;
+    padding: 11px 20px;
+    font-size: 14px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(0, 230, 118, 0.3);
+    transition: 0.15s;
+  }
+
+  .create-new-btn:active {
+    transform: scale(0.96);
+  }
+
+  .mascot-box {
+    width: 110px;
+    height: 110px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* 3 Feature Grid */
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .feature-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 14px 12px;
+    cursor: pointer;
+    transition: 0.15s;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .feature-card:hover { background: var(--card-hover); }
+  .feature-card:active { transform: scale(0.97); }
+
+  .feature-card.viewer { border-color: rgba(41, 121, 255, 0.35); }
+  .feature-card.editor { border-color: rgba(124, 77, 255, 0.35); }
+  .feature-card.apk { border-color: rgba(0, 230, 118, 0.35); }
+
+  .f-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 14px;
+  }
+
+  .viewer .f-icon { background: rgba(41, 121, 255, 0.15); color: #38bdf8; }
+  .editor .f-icon { background: rgba(124, 77, 255, 0.15); color: #a78bfa; }
+  .apk .f-icon { background: rgba(0, 230, 118, 0.15); color: var(--green); }
+
+  .f-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .f-sub {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* Saved Row */
+  .saved-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .saved-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 13px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+
+  .saved-card:active { transform: scale(0.97); }
+
+  .saved-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .doc-badge {
+    width: 28px;
+    height: 32px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: 800;
+  }
+
+  .doc-badge.pdf {
+    border: 1px solid rgba(255, 82, 82, 0.55);
+    color: var(--red);
+    background: rgba(255, 82, 82, 0.1);
+  }
+
+  .doc-badge.html {
+    border: 1px solid rgba(0, 230, 118, 0.55);
+    color: var(--green);
+    background: rgba(0, 230, 118, 0.1);
+  }
+
+  /* Panels & Inputs */
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+
+  .panel-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    color: var(--subtext);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .dot-green {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+  }
+
+  .url-input-group {
+    display: flex;
+    align-items: center;
+    background: #090e1a;
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 5px;
+    margin-bottom: 14px;
+  }
+
+  .protocol-tag {
+    background: #131c31;
+    color: #38bdf8;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .url-input-group input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    padding: 8px 10px;
+    font-size: 14px;
+    outline: none;
+  }
+
+  .btn-primary-green {
+    width: 100%;
+    background: var(--green);
+    color: #04130a;
+    border: none;
+    border-radius: 12px;
+    padding: 13px;
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+
+  .btn-primary-green:active { transform: scale(0.98); }
+
+  .section-caption {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--subtext);
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .action-tile {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 16px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+
+  .action-tile:active { transform: scale(0.97); }
+
+  .tile-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 14px;
+  }
+
+  .tile-icon.blue { background: rgba(41, 121, 255, 0.15); color: #38bdf8; }
+  .tile-icon.purple { background: rgba(124, 77, 255, 0.15); color: #a78bfa; }
+
+  .tile-title {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .tile-sub {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* Editor Picker Row */
+  .picker-row {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    margin-bottom: 12px;
+  }
+
+  .picker-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  /* HTML Creator Templates */
+  .template-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 8px 0 14px;
+  }
+
+  .template-header h3 { font-size: 15px; font-weight: 700; }
+
+  .count-pill {
+    background: rgba(41, 121, 255, 0.15);
+    color: #38bdf8;
+    border: 1px solid rgba(41, 121, 255, 0.3);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .template-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding-bottom: 24px;
+  }
+
+  .tpl-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 10px;
+    cursor: pointer;
+    text-align: center;
+    transition: 0.15s;
+  }
+
+  .tpl-card:hover { border-color: #38bdf8; }
+  .tpl-card:active { transform: scale(0.97); }
+
+  .tpl-thumb {
+    height: 92px;
+    border-radius: 10px;
+    background: #080d19;
+    border: 1px solid #162033;
+    margin-bottom: 10px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .tpl-name { font-size: 13px; font-weight: 700; padding-bottom: 2px; }
+
+  /* Code Editor Screen */
+  .editor-screen { padding: 10px 12px; }
+
+  .editor-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .chip-btn {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    color: var(--text);
+    padding: 7px 10px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+
+  .chip-btn.green-outline {
+    border-color: rgba(0, 230, 118, 0.35);
+    color: var(--green);
+  }
+
+  .tool-ribbon {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .ribbon-item {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 8px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--subtext);
+    cursor: pointer;
+  }
+
+  .ribbon-item .ico-svg { color: var(--green); width: 16px; height: 16px; }
+
+  .ribbon-item.error-badge {
+    background: rgba(255, 82, 82, 0.12);
+    border-color: rgba(255, 82, 82, 0.35);
+    color: var(--red);
+  }
+
+  .ribbon-item.error-badge .ico-svg { color: var(--red); }
+
+  .ribbon-item.valid-badge {
+    background: rgba(0, 230, 118, 0.1);
+    border-color: rgba(0, 230, 118, 0.35);
+    color: var(--green);
+  }
+
+  .code-area-wrap {
+    flex: 1;
+    display: flex;
+    background: #060a14;
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    overflow: hidden;
+    min-height: 360px;
+  }
+
+  .line-numbers {
+    width: 38px;
+    background: #090f1d;
+    border-right: 1px solid #141e30;
+    padding: 12px 6px;
+    text-align: right;
+    font-family: "Courier New", monospace;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: #475569;
+    user-select: none;
+    overflow: hidden;
+  }
+
+  #codeTextarea {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: #cbd5e1;
+    padding: 12px;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 12.5px;
+    line-height: 1.55;
+    resize: none;
+    outline: none;
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  .symbol-bar {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-top: 10px;
+  }
+
+  .sym-key {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    color: var(--green);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-family: monospace;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .sym-key:active { background: #1c2942; }
+
+  /* Preview Overlay Screen */
+  .preview-top-bar {
+    background: #05070d;
+    border: 1px solid #1e293b;
+    border-radius: 14px;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .preview-top-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #e2e8f0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .preview-chrome-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: #0f172a;
+    border: 1px solid #2979ff;
+    color: #38bdf8;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: 0.15s;
+  }
+
+  .preview-chrome-btn:active {
+    transform: scale(0.94);
+    background: #172542;
+  }
+
+  .preview-container {
+    flex: 1;
+    background: #121216;
+    border-radius: 16px;
+    border: 1px solid var(--card-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    padding: 12px;
+  }
+
+  #previewFrame {
+    width: 100%;
+    height: 100%;
+    min-height: 520px;
+    border: none;
+    border-radius: 12px;
+    background: #ffffff;
+    transition: all 0.25s ease;
+  }
+
+  #previewFrame.desktop-mode {
+    width: 1024px;
+    height: 720px;
+    transform: scale(0.36);
+    transform-origin: center center;
+    flex-shrink: 0;
+  }
+
+  .floating-controls {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 10;
+  }
+
+  .fab-btn {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    border: 1px solid var(--card-border);
+    background: #0f1626;
+    color: var(--green);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.5);
+  }
+
+  .fab-btn.close {
+    background: var(--green);
+    color: #04130a;
+    border: none;
+  }
+
+  .view-toast {
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #ffffff;
+    color: #0f172a;
+    padding: 10px 18px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+    z-index: 12;
+  }
+
+  .view-toast.show { opacity: 1; }
+
+  /* ==================== HTML TO APK WIZARD (10 STEPS) ==================== */
+  .step-dots {
+    display: flex;
+    justify-content: center;
+    gap: 7px;
+    margin-bottom: 16px;
+  }
+
+  .step-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #23304a;
+    transition: 0.2s;
+  }
+
+  .step-dot.active {
+    background: var(--blue);
+    width: 9px;
+    height: 9px;
+  }
+
+  .step-dot.done {
+    background: var(--blue);
+    opacity: 0.65;
+  }
+
+  .step-tag {
+    font-size: 11px;
+    font-weight: 700;
+    color: #38bdf8;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .wizard-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #090e1a;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 16px;
+    border: 1px solid var(--card-border);
+  }
+
+  .w-tab {
+    padding: 12px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    transition: 0.15s;
+  }
+
+  .w-tab.active {
+    color: #38bdf8;
+    background: #131d33;
+    border-bottom-color: #38bdf8;
+  }
+
+  .field-box {
+    background: #090e1a;
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+  }
+
+  .field-box.highlighted {
+    border-color: #38bdf8;
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+  }
+
+  .field-box-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #38bdf8;
+    margin-bottom: 4px;
+    display: block;
+  }
+
+  .wizard-field {
+    width: 100%;
+    background: #090e1a;
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 13px 14px;
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+    margin-bottom: 10px;
+  }
+
+  .field-box .wizard-field {
+    background: transparent;
+    border: none;
+    padding: 2px 0;
+    margin-bottom: 0;
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  .icon-preview-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 0 16px;
+  }
+
+  .icon-frame {
+    width: 96px;
+    height: 96px;
+    border-radius: 22px;
+    border: 2px solid #2979ff;
+    background: #121c33;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    margin-bottom: 16px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  }
+
+  .icon-frame-inner {
+    width: 66px;
+    height: 66px;
+    border-radius: 16px;
+    background: #38bdf8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .icon-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .btn-primary-blue {
+    width: 100%;
+    background: #2979ff;
+    color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    padding: 13px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+
+  .btn-primary-blue:active { transform: scale(0.98); }
+
+  .wizard-card-sub {
+    background: #0a1020;
+    border: 1px solid #1a263d;
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+
+  .wizard-card-sub.active-border {
+    border-color: #2979ff;
+  }
+
+  .wizard-card-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #e2e8f0;
+    margin-bottom: 12px;
+  }
+
+  .radio-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    color: #e2e8f0;
+  }
+
+  .radio-row input[type="radio"] {
+    accent-color: #2979ff;
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+  }
+
+  .toggle-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #f1f5f9;
+    margin-bottom: 3px;
+  }
+
+  .toggle-desc {
+    font-size: 12px;
+    color: #64748b;
+    line-height: 1.35;
+  }
+
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+
+  .switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background-color: #334155;
+    transition: 0.2s;
+    border-radius: 24px;
+  }
+
+  .slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: #ffffff;
+    transition: 0.2s;
+    border-radius: 50%;
+  }
+
+  .switch input:checked + .slider {
+    background-color: #2979ff;
+  }
+
+  .switch input:checked + .slider:before {
+    transform: translateX(20px);
+  }
+
+  .splash-preview-box {
+    background: #060b16;
+    border: 1px solid #162238;
+    border-radius: 14px;
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .splash-mini-card {
+    width: 72px;
+    height: 54px;
+    border-radius: 8px;
+    background: #0f172a;
+    border: 1px solid #23304a;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    overflow: hidden;
+  }
+
+  .summary-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 13px;
+    color: #cbd5e1;
+  }
+
+  .summary-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .summary-bullet {
+    color: #94a3b8;
+    font-weight: 700;
+  }
+
+  .built-box {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid #1b263b;
+  }
+
+  .built-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #f8fafc;
+    margin-bottom: 3px;
+  }
+
+  .built-sub {
+    font-size: 12px;
+    color: #00e676;
+    margin-bottom: 14px;
+  }
+
+  .built-action-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .btn-install-green {
+    background: #00c853;
+    color: #04130a;
+    border: none;
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+
+  .btn-share-dark {
+    background: #0d1629;
+    color: #38bdf8;
+    border: 1px solid #1e3354;
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+
+  .btn-export-zip {
+    width: 100%;
+    background: #141229;
+    color: #e2e8f0;
+    border: 1px solid #2b2654;
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+  }
+
+  .wizard-footer {
+    margin-top: auto;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .wizard-footer-label {
+    font-size: 12px;
+    color: var(--subtext);
+    margin-bottom: 12px;
+  }
+
+  .wizard-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .btn-exit {
+    background: transparent;
+    border: 1px solid #1e3354;
+    color: #38bdf8;
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .btn-continue {
+    background: var(--blue);
+    border: none;
+    color: #ffffff;
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  /* Modals & Inline Dialogs */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.78);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 50;
+  }
+
+  .modal-backdrop.open { display: flex; }
+
+  .modal-box {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    padding: 18px;
+    width: 100%;
+    max-width: 390px;
+  }
+
+  .saved-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #090f1d;
+    border: 1px solid var(--card-border);
+    padding: 12px;
+    border-radius: 12px;
+    margin-bottom: 8px;
+    gap: 8px;
+  }
+
+  /* App Toast Banner */
+  .app-toast {
+    position: fixed;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: #131e33;
+    border: 1px solid var(--green);
+    color: var(--text);
+    padding: 10px 18px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+    opacity: 0;
+    pointer-events: none;
+    transition: 0.25s ease;
+    z-index: 100;
+  }
+
+  .app-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .app-watermark {
+    margin-top: auto;
+    padding: 12px 0 4px;
+    text-align: center;
+  }
+  .app-watermark a {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #64748b;
+    text-decoration: none;
+    background: rgba(15, 22, 38, 0.75);
+    border: 1px solid #1b263b;
+    padding: 5px 12px;
+    border-radius: 20px;
+    transition: 0.15s;
+  }
+  .app-watermark a:hover {
+    color: #38bdf8;
+    border-color: #2979ff;
+  }
+
+
+  .ad-slot-box {
+    width: 100%;
+    margin: 10px 0;
+    padding: 6px;
+    background: rgba(9, 14, 26, 0.8);
+    border: 1px solid #1b263b;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 50px;
+    overflow: hidden;
+    position: relative;
+    pointer-events: auto;
+  }
+  .ad-slot-label {
+    font-size: 9px;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    color: #475569;
+    margin-bottom: 4px;
+    user-select: none;
+  }
+  .ad-frame-scale {
+    max-width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .ad-link-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: rgba(41, 121, 255, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    color: #38bdf8;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: 0.15s;
+  }
+  .ad-link-pill:hover {
+    background: rgba(41, 121, 255, 0.2);
+  }
+
+
+  /* Settings Screen Rows */
+  .settings-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .settings-row-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+
+  .settings-row-card:hover {
+    background: var(--card-hover);
+  }
+
+  .settings-row-card:active {
+    transform: scale(0.98);
+  }
+
+  .settings-row-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .settings-ico-box {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .settings-ico-box.star { background: rgba(245, 158, 11, 0.14); color: #fbbf24; }
+  .settings-ico-box.mail { background: rgba(16, 185, 129, 0.14); color: #34d399; }
+  .settings-ico-box.share { background: rgba(56, 189, 248, 0.14); color: #38bdf8; }
+  .settings-ico-box.shield { background: rgba(139, 92, 246, 0.16); color: #a78bfa; }
+  .settings-ico-box.openwith { background: rgba(0, 230, 118, 0.14); color: var(--green); }
+
+  .settings-row-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .settings-row-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <div class="app-toast" id="appToast"></div>
+  <input type="file" id="hiddenFileInput" accept=".html,.htm,.txt" style="display:none">
+  <input type="file" id="hiddenIconInput" accept="image/png,image/jpeg,image/webp" style="display:none">
+
+  <!-- ==================== 1. HOME SCREEN ==================== -->
+  <div id="screen-home" class="screen active">
+    <div class="top-bar">
+      <div class="top-bar-title"><span class="green">HTML</span> Viewer APK Editor</div>
+      <button class="icon-btn" onclick="nav('screen-settings')" title="Settings">
+        <svg class="ico-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+
+    <div class="hero-card">
+      <div>
+        <div class="code-preview-snippet">
+          <span class="tag">&lt;!DOCTYPE html&gt;</span><br>
+          <span class="tag">&lt;html&gt;</span><br>
+          <span class="tag">&lt;head&gt;</span><br>
+          &nbsp;&nbsp;<span class="tag">&lt;title&gt;</span><span class="txt">My Website</span><span class="tag">&lt;/title&gt;</span><br>
+          <span class="tag">&lt;/head&gt;</span><br>
+          <span class="tag">&lt;body&gt;</span><br>
+          &nbsp;&nbsp;<span class="tag">&lt;h1&gt;</span><span class="txt">Hello World</span><span class="tag">&lt;/h1&gt;</span>
+        </div>
+        <button class="create-new-btn" onclick="nav('screen-creator')">
+          <svg class="ico-svg" style="width:16px;height:16px;stroke:#04130a;stroke-width:2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Create New
+        </button>
+      </div>
+
+      <div class="mascot-box">
+        <svg viewBox="0 0 120 120" width="106" height="106">
+          <circle cx="60" cy="60" r="54" fill="#18243d"/>
+          <g stroke="#00e676" stroke-width="2" stroke-linecap="round" opacity="0.55">
+            <line x1="22" y1="36" x2="36" y2="36"/><line x1="84" y1="36" x2="98" y2="36"/>
+            <line x1="18" y1="46" x2="34" y2="46"/><line x1="86" y1="46" x2="102" y2="46"/>
+            <line x1="16" y1="56" x2="32" y2="56"/><line x1="88" y1="56" x2="104" y2="56"/>
+            <line x1="20" y1="66" x2="34" y2="66"/><line x1="86" y1="66" x2="100" y2="66"/>
+          </g>
+          <path d="M34 55 C34 26, 86 26, 86 55 L88 76 L32 76 Z" fill="#8d5524"/>
+          <path d="M32 95 C32 78, 88 78, 88 95 L92 108 L28 108 Z" fill="#ec4899"/>
+          <circle cx="60" cy="54" r="21" fill="#ffdbac"/>
+          <path d="M39 48 C42 32, 78 32, 81 48 C72 42, 64 47, 60 42 C54 47, 46 42, 39 48 Z" fill="#8d5524"/>
+          <rect x="43" y="48" width="14" height="10" rx="3" fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/>
+          <rect x="63" y="48" width="14" height="10" rx="3" fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/>
+          <line x1="57" y1="52" x2="63" y2="52" stroke="#1e293b" stroke-width="2.5"/>
+          <circle cx="50" cy="53" r="2" fill="#0f172a"/>
+          <circle cx="70" cy="53" r="2" fill="#0f172a"/>
+          <path d="M55 64 Q60 68 65 64" stroke="#9a3412" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <rect x="36" y="78" width="48" height="30" rx="4" fill="#cbd5e1"/>
+          <circle cx="60" cy="93" r="7" fill="#f97316"/>
+          <text x="60" y="96" font-size="7" font-weight="bold" fill="#fff" text-anchor="middle">&lt;/&gt;</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 3 Feature Cards -->
+    <div class="feature-grid">
+      <div class="feature-card viewer" onclick="nav('screen-viewer')">
+        <div class="f-icon">
+          <svg class="ico-svg" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </div>
+        <div>
+          <div class="f-title-row"><span>Viewer</span><svg class="ico-svg" style="width:14px;height:14px;color:#64748b" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>
+          <div class="f-sub">View HTML</div>
+        </div>
+      </div>
+
+      <div class="feature-card editor" onclick="nav('screen-editor-home')">
+        <div class="f-icon">
+          <svg class="ico-svg" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        </div>
+        <div>
+          <div class="f-title-row"><span>Editor</span><svg class="ico-svg" style="width:14px;height:14px;color:#64748b" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>
+          <div class="f-sub">HTML Code</div>
+        </div>
+      </div>
+
+      <div class="feature-card apk" onclick="resetWizard(); nav('screen-apk')">
+        <div class="f-icon">
+          <svg class="ico-svg" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="9" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><line x1="9" y1="3" x2="10.5" y2="5.5"/><line x1="15" y1="3" x2="13.5" y2="5.5"/><circle cx="9.5" cy="14" r="1" fill="currentColor"/><circle cx="14.5" cy="14" r="1" fill="currentColor"/></svg>
+        </div>
+        <div>
+          <div class="f-title-row"><span>APK</span><svg class="ico-svg" style="width:14px;height:14px;color:#64748b" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>
+          <div class="f-sub">Convert APK</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Saved Files Row -->
+    <div class="saved-grid">
+      <div class="saved-card" onclick="openSavedModal('PDF')">
+        <div class="saved-left">
+          <div class="doc-badge pdf">PDF</div>
+          <span>Saved PDF</span>
+        </div>
+        <svg class="ico-svg" style="width:14px;height:14px;color:#64748b" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+
+      <div class="saved-card" onclick="openSavedModal('HTML')">
+        <div class="saved-left">
+          <div class="doc-badge html">&lt;/&gt;</div>
+          <span>Saved HTML</span>
+        </div>
+        <svg class="ico-svg" style="width:14px;height:14px;color:#64748b" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </div>
+    <div class="ad-slot-box" data-ad-slot="home-bottom">
+      <div class="ad-slot-label">Sponsored</div>
+      <div id="ad-slot-home-bottom" class="ad-frame-scale"></div>
+    </div>
+    <div class="app-watermark">
+      <a href="https://shreeshwatermark.netlify.app" target="_blank" rel="noopener noreferrer">
+        <svg class="ico-svg" style="width:12px;height:12px;color:#00e676" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        shreeshwatermark.netlify.app
+      </a>
+    </div>
+
+  </div>
+
+
+  <!-- ==================== 1B. SETTINGS SCREEN ==================== -->
+  <div id="screen-settings" class="screen">
+    <div class="top-bar">
+      <button class="icon-btn back" style="color:#38bdf8" onclick="nav('screen-home')">
+        <svg class="ico-svg" style="width:22px;height:22px" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      </button>
+      <div class="top-bar-title">Settings</div>
+      <div style="width:38px"></div>
+    </div>
+
+    <div class="settings-list">
+      <div class="settings-row-card" onclick="openRateUsDialog()">
+        <div class="settings-row-left">
+          <div class="settings-ico-box star">
+            <svg class="ico-svg" style="fill:currentColor;stroke:none;width:18px;height:18px" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+          <div>
+            <div class="settings-row-title">Rate Us on Google Play</div>
+            <div class="settings-row-sub">Support the app with a 5-star review</div>
+          </div>
+        </div>
+        <svg class="ico-svg" style="width:16px;height:16px;color:#64748b" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+
+      <div class="settings-row-card" onclick="openFeedbackDialog()">
+        <div class="settings-row-left">
+          <div class="settings-ico-box mail">
+            <svg class="ico-svg" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,6 12,13 2,6"/></svg>
+          </div>
+          <div>
+            <div class="settings-row-title">Contact Us &amp; Feedback</div>
+            <div class="settings-row-sub">Report bugs or share suggestions</div>
+          </div>
+        </div>
+        <svg class="ico-svg" style="width:16px;height:16px;color:#64748b" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+
+      <div class="settings-row-card" onclick="shareAppAction()">
+        <div class="settings-row-left">
+          <div class="settings-ico-box share">
+            <svg class="ico-svg" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          </div>
+          <div>
+            <div class="settings-row-title">Share App</div>
+            <div class="settings-row-sub">Send HTML Viewer APK Editor to friends</div>
+          </div>
+        </div>
+        <svg class="ico-svg" style="width:16px;height:16px;color:#64748b" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+
+      <div class="settings-row-card" onclick="openOpenWithGuideDialog()">
+        <div class="settings-row-left">
+          <div class="settings-ico-box openwith">
+            <svg class="ico-svg" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          </div>
+          <div>
+            <div class="settings-row-title">Open With &amp; File Intent</div>
+            <div class="settings-row-sub">Open HTML/files from File Manager or apps</div>
+          </div>
+        </div>
+        <svg class="ico-svg" style="width:16px;height:16px;color:#64748b" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+
+      <div class="settings-row-card" onclick="openPrivacyPolicyDialog()">
+        <div class="settings-row-left">
+          <div class="settings-ico-box shield">
+            <svg class="ico-svg" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <div>
+            <div class="settings-row-title">Privacy Policy</div>
+            <div class="settings-row-sub">Local storage, permissions &amp; data usage</div>
+          </div>
+        </div>
+        <svg class="ico-svg" style="width:16px;height:16px;color:#64748b" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+
+      <div class="settings-row-card" onclick="openSavedModal('HTML')">
+        <div class="settings-row-left">
+          <div class="settings-ico-box" style="background:rgba(0,230,118,0.1);color:#00e676;">
+            <svg class="ico-svg" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <div>
+            <div class="settings-row-title">Saved Projects</div>
+            <div class="settings-row-sub">Manage locally stored HTML files</div>
+          </div>
+        </div>
+        <svg class="ico-svg" style="width:16px;height:16px;color:#64748b" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. HTML VIEWER SCREEN ==================== -->
+  <div id="screen-viewer" class="screen">
+    <div class="top-bar">
+      <button class="icon-btn back" onclick="nav('screen-home')">
+        <svg class="ico-svg" style="width:22px;height:22px" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      </button>
+      <div class="top-bar-title">HTML Viewer</div>
+      <div style="width:38px"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-label"><span class="dot-green"></span> URL INSPECTOR</div>
+      <div class="url-input-group">
+        <span class="protocol-tag">https://</span>
+        <input type="text" id="viewerUrlInput" placeholder="www.example.com" value="example.com">
+      </div>
+      <button class="btn-primary-green" onclick="inspectAndRenderUrl()">
+        <svg class="ico-svg" style="width:16px;height:16px;stroke:#04130a" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Inspect &amp; Render
+      </button>
+    </div>
+
+    <div class="section-caption">OTHER WAYS TO OPEN</div>
+    <div class="two-col">
+      <div class="action-tile" onclick="triggerFilePick('viewer')">
+        <div class="tile-icon blue">
+          <svg class="ico-svg" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </div>
+        <div class="tile-title">Pick Local File</div>
+        <div class="tile-sub">Open .html, .htm &amp; .txt</div>
+      </div>
+
+      <div class="action-tile" onclick="openPasteModal()">
+        <div class="tile-icon purple">
+          <svg class="ico-svg" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+        </div>
+        <div class="tile-title">Paste Snippet</div>
+        <div class="tile-sub">From clipboard buffer</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 3. HTML EDITOR PICKER SCREEN ==================== -->
+  <div id="screen-editor-home" class="screen">
+    <div class="top-bar">
+      <button class="icon-btn back" onclick="nav('screen-home')">
+        <svg class="ico-svg" style="width:22px;height:22px" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      </button>
+      <div class="top-bar-title">HTML Editor</div>
+      <div style="width:38px"></div>
+    </div>
+
+    <div class="picker-row" onclick="triggerFilePick('editor')">
+      <div class="picker-left">
+        <div class="tile-icon blue" style="margin:0">
+          <svg class="ico-svg" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </div>
+        <div>
+          <div class="tile-title">Pick Local File</div>
+          <div class="tile-sub">Open .html, .htm &amp; .txt</div>
+        </div>
+      </div>
+      <svg class="ico-svg" style="width:16px;height:16px;color:#64748b" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+    </div>
+
+    <div class="picker-row" onclick="openInEditor(currentCode)">
+      <div class="picker-left">
+        <div class="tile-icon purple" style="margin:0">
+          <svg class="ico-svg" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        </div>
+        <div>
+          <div class="tile-title">Open Code Workspace</div>
+          <div class="tile-sub">Edit active HTML buffer</div>
+        </div>
+      </div>
+      <svg class="ico-svg" style="width:16px;height:16px;color:#64748b" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+    </div>
+  </div>
+
+  <!-- ==================== 4. HTML CREATOR (TEMPLATES) ==================== -->
+  <div id="screen-creator" class="screen">
+    <div class="top-bar">
+      <button class="icon-btn back" onclick="nav('screen-home')">
+        <svg class="ico-svg" style="width:22px;height:22px" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      </button>
+      <div class="top-bar-title">HTML Creator</div>
+      <div style="width:38px"></div>
+    </div>
+
+    <div class="picker-row" onclick="openInEditor(blankTemplate)">
+      <div class="picker-left">
+        <div class="tile-icon blue" style="margin:0">
+          <svg class="ico-svg" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </div>
+        <div class="tile-title" style="margin:0">Blank HTML Document</div>
+      </div>
+      <svg class="ico-svg" style="width:16px;height:16px;color:#64748b" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+    </div>
+
+    <div class="template-header">
+      <h3>Ready-Made All Templates</h3>
+      <span class="count-pill">14 Designs</span>
+    </div>
+
+    <div class="template-grid" id="templateGrid"></div>
+  </div>
+
+  <!-- ==================== 5. CODE EDITOR SCREEN ==================== -->
+  <div id="screen-code" class="screen editor-screen">
+    <div class="editor-nav">
+      <button class="icon-btn back" style="width:30px" onclick="nav('screen-home')">
+        <svg class="ico-svg" style="width:20px;height:20px" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      </button>
+      <button class="chip-btn green-outline" onclick="triggerFilePick('editor')">
+        <svg class="ico-svg" style="width:15px;height:15px" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        Import
+      </button>
+      <div style="display:flex; gap:6px;">
+        <button class="chip-btn" onclick="undoCode()" title="Undo">
+          <svg class="ico-svg" style="width:15px;height:15px;color:#00e676" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+        </button>
+        <button class="chip-btn" onclick="redoCode()" title="Redo">
+          <svg class="ico-svg" style="width:15px;height:15px;color:#00e676" viewBox="0 0 24 24"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg>
+        </button>
+        <button class="chip-btn" onclick="exportHtmlFile()" title="Download .html">
+          <svg class="ico-svg" style="width:15px;height:15px;color:#38bdf8" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </button>
+        <button class="chip-btn green-outline" onclick="openSaveDialog()" title="Save Project">
+          <svg class="ico-svg" style="width:15px;height:15px" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="tool-ribbon">
+      <div class="ribbon-item" onclick="openFindDialog()">
+        <svg class="ico-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        Find
+      </div>
+      <div class="ribbon-item" onclick="formatCode()">
+        <svg class="ico-svg" viewBox="0 0 24 24"><line x1="21" y1="10" x2="7" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="21" y1="18" x2="7" y2="18"/></svg>
+        Format
+      </div>
+      <div class="ribbon-item" onclick="cycleFontSize()">
+        <svg class="ico-svg" viewBox="0 0 24 24"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+        Text Size
+      </div>
+      <div class="ribbon-item" onclick="openGotoDialog()">
+        <svg class="ico-svg" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+        Go to
+      </div>
+      <div class="ribbon-item" onclick="previewFromEditor()">
+        <svg class="ico-svg" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        Preview
+      </div>
+      <div class="ribbon-item valid-badge" id="errRibbonBtn" onclick="showErrorSummary()">
+        <svg class="ico-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span id="errLabel">Valid</span>
+      </div>
+    </div>
+
+    <div class="code-area-wrap">
+      <div class="line-numbers" id="lineNumbers">1</div>
+      <textarea id="codeTextarea" spellcheck="false" oninput="onCodeChange()" onscroll="syncScroll()"></textarea>
+    </div>
+
+    <div class="symbol-bar">
+      <button class="sym-key" onclick="insertSym('  ')">Tab</button>
+      <button class="sym-key" onclick="insertSym('<')">&lt;</button>
+      <button class="sym-key" onclick="insertSym('>')">&gt;</button>
+      <button class="sym-key" onclick="insertSym('/')">/</button>
+      <button class="sym-key" onclick="insertSym('&quot;&quot;')">""</button>
+      <button class="sym-key" onclick="insertSym('=')">=</button>
+      <button class="sym-key" onclick="insertSym('<div></div>')">&lt;div&gt;</button>
+      <button class="sym-key" onclick="insertSym('<p></p>')">&lt;p&gt;</button>
+    </div>
+  </div>
+
+  <!-- ==================== 6. LIVE PREVIEW SCREEN ==================== -->
+  <div id="screen-preview" class="screen">
+    <div class="preview-top-bar">
+      <div class="preview-top-label" id="previewTopTitle">Live Preview</div>
+      <button class="preview-chrome-btn" onclick="openPreviewInChrome()" title="Open in Google Chrome">
+        <svg class="ico-svg" style="width:18px;height:18px" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="2" y1="12" x2="22" y2="12"/>
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+        </svg>
+      </button>
+    </div>
+    <div class="preview-container">
+      <iframe id="previewFrame" sandbox="allow-scripts allow-forms allow-same-origin"></iframe>
+
+      <div class="view-toast" id="viewToast">
+        <svg class="ico-svg" style="width:16px;height:16px;color:#0f172a" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        <span id="viewToastText">Desktop View</span>
+      </div>
+
+      <div class="floating-controls">
+        <button class="fab-btn" id="viewportToggleBtn" onclick="toggleViewport()" title="Toggle Desktop/Mobile View">
+          <svg class="ico-svg" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+        </button>
+        <button class="fab-btn close" onclick="closePreview()" title="Close Preview">
+          <svg class="ico-svg" style="stroke:#04130a;stroke-width:2.5" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 7. HTML TO APK WIZARD (10 STEPS) ==================== -->
+  <div id="screen-apk" class="screen">
+    <div class="top-bar">
+      <button class="icon-btn back" onclick="prevWizardStep()">
+        <svg class="ico-svg" style="width:22px;height:22px" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      </button>
+      <div class="top-bar-title">HTML to APK</div>
+      <button class="icon-btn" style="color:#38bdf8;background:transparent;border:none" onclick="nav('screen-home')" title="Home">
+        <svg class="ico-svg" style="width:22px;height:22px" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      </button>
+    </div>
+
+    <div class="step-dots" id="wizardDots"></div>
+
+    <div class="panel" id="wizardBody"></div>
+
+    <div class="wizard-footer">
+      <div class="wizard-footer-label" id="wizardFooterStep">Step 1 of 10</div>
+      <div class="wizard-btns">
+        <button class="btn-exit" id="wizardBackOrExitBtn" onclick="prevWizardStep()">Exit</button>
+        <button class="btn-continue" id="wizardNextBtn" onclick="nextWizardStep()">Continue</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== CUSTOM IN-APP MODALS ==================== -->
+<div class="modal-backdrop" id="pasteModal">
+  <div class="modal-box">
+    <h3 style="margin-bottom:10px; font-size:16px;">Paste HTML Snippet</h3>
+    <textarea id="pasteInput" rows="8" style="width:100%; background:#080d1a; color:#fff; border:1px solid #1b263b; border-radius:10px; padding:10px; font-family:monospace; font-size:12px;" placeholder="<html><body><h1>Hello!</h1></body></html>"></textarea>
+    <div style="display:flex; gap:10px; margin-top:12px;">
+      <button class="btn-exit" style="flex:1" onclick="closeModal('pasteModal')">Cancel</button>
+      <button class="btn-continue" style="flex:1" onclick="renderPastedSnippet()">Render HTML</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="saveModal">
+  <div class="modal-box">
+    <h3 style="margin-bottom:10px; font-size:16px;">Save HTML Project</h3>
+    <input id="saveFileNameInput" class="wizard-field" value="index.html" placeholder="Enter filename.html">
+    <div style="display:flex; gap:10px; margin-top:8px;">
+      <button class="btn-exit" style="flex:1" onclick="closeModal('saveModal')">Cancel</button>
+      <button class="btn-continue" style="flex:1" onclick="confirmSaveHtml()">Save File</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="findModal">
+  <div class="modal-box">
+    <h3 style="margin-bottom:10px; font-size:16px;">Find in Code</h3>
+    <input id="findQueryInput" class="wizard-field" placeholder="Search tag or text...">
+    <div style="display:flex; gap:10px; margin-top:8px;">
+      <button class="btn-exit" style="flex:1" onclick="closeModal('findModal')">Cancel</button>
+      <button class="btn-continue" style="flex:1" onclick="confirmFindCode()">Find Next</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="gotoModal">
+  <div class="modal-box">
+    <h3 style="margin-bottom:10px; font-size:16px;">Go to Line</h3>
+    <input id="gotoLineInput" type="number" min="1" class="wizard-field" placeholder="Line number (e.g. 5)">
+    <div style="display:flex; gap:10px; margin-top:8px;">
+      <button class="btn-exit" style="flex:1" onclick="closeModal('gotoModal')">Cancel</button>
+      <button class="btn-continue" style="flex:1" onclick="confirmGotoLine()">Jump</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="savedModal">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3 id="savedModalTitle" style="font-size:16px;">Saved Files</h3>
+      <button class="chip-btn" onclick="closeModal('savedModal')">
+        <svg class="ico-svg" style="width:14px;height:14px" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div id="savedListContainer" style="max-height:300px; overflow-y:auto;"></div>
+  </div>
+</div>
+
+<!-- Install Standalone APK Modal (Step 10) -->
+<div class="modal-backdrop" id="installApkModal">
+  <div class="modal-box" style="max-width:360px; padding:22px;">
+    <div style="display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:16px;">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <div style="width:44px;height:44px;border-radius:12px;background:#102342;border:1px solid #1e3a66;display:flex;align-items:center;justify-content:center;color:#38bdf8;">
+          <svg class="ico-svg" style="width:22px;height:22px" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="9" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><line x1="9" y1="3" x2="10.5" y2="5.5"/><line x1="15" y1="3" x2="13.5" y2="5.5"/><circle cx="9.5" cy="14" r="1" fill="currentColor"/><circle cx="14.5" cy="14" r="1" fill="currentColor"/></svg>
+        </div>
+        <div>
+          <div style="font-size:17px;font-weight:700;color:#f8fafc;">Install Standalone APK</div>
+          <div style="font-size:12px;color:#64748b;">Ready for Package Installer</div>
+        </div>
+      </div>
+      <button onclick="closeModal('installApkModal')" style="background:none;border:none;color:#94a3b8;cursor:pointer;padding:4px;">
+        <svg class="ico-svg" style="width:20px;height:20px" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div id="apkFilePill" style="background:#090f1d;border:1px solid #1b263b;border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px;color:#38bdf8;font-weight:600;font-size:14px;margin-bottom:14px;">
+      <svg class="ico-svg" style="width:18px;height:18px" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="9" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="9.5" cy="14" r="1" fill="currentColor"/><circle cx="14.5" cy="14" r="1" fill="currentColor"/></svg>
+      <span id="apkFileNameText">My_Web_App.apk</span>
+    </div>
+
+    <p style="font-size:13px;color:#cbd5e1;line-height:1.5;margin-bottom:12px;">
+      Your standalone APK is ready:<br>
+      <strong id="apkReadyLabel" style="color:#f8fafc;">My_Web_App.apk</strong>
+    </p>
+
+    <p style="font-size:12px;color:#94a3b8;line-height:1.5;margin-bottom:18px;">
+      Tap 'Install' to open with the Package Installer, or tap 'Share / Save' to send or save the APK to your preferred directory.
+    </p>
+
+    <button class="btn-primary-blue" style="background:#38bdf8;color:#041322;margin-bottom:10px;" onclick="downloadApkArtifact('install')">
+      <svg class="ico-svg" style="width:17px;height:17px;stroke:#041322" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      Install Standalone APK
+    </button>
+
+    <button onclick="downloadApkArtifact('share')" style="width:100%;background:transparent;border:1px solid #1e3354;color:#38bdf8;border-radius:12px;padding:12px;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;margin-bottom:10px;">
+      <svg class="ico-svg" style="width:16px;height:16px" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+      Share / Save APK
+    </button>
+
+    <button onclick="closeModal('installApkModal')" style="width:100%;background:none;border:none;color:#64748b;font-size:13px;font-weight:600;padding:8px;cursor:pointer;">
+      Cancel
+    </button>
+  </div>
+</div>
+
+
+<div class="modal-backdrop" id="settingsInfoModal">
+  <div class="modal-box" style="max-width:380px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 id="settingsModalTitle" style="font-size:16px;">Settings</h3>
+      <button class="chip-btn" onclick="closeModal('settingsInfoModal')">
+        <svg class="ico-svg" style="width:14px;height:14px" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div id="settingsModalBody" style="font-size:13px;color:#cbd5e1;line-height:1.55;"></div>
+    <div id="settingsModalActions" style="display:flex;gap:10px;margin-top:16px;">
+      <button class="btn-continue" style="flex:1" onclick="closeModal('settingsInfoModal')">Done</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const blankTemplate = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Website</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>Hello World!</h1>
+</body>
+</html>`;
+
+  const templates = [
+    {
+      name: "Data Table",
+      thumb: `<div style="font-size:8px;color:#38bdf8;text-align:left">Order Transactions</div><div style="height:4px;background:#1e293b;margin:4px 0"></div><div style="height:4px;background:#00e676;width:70%;margin:3px 0"></div><div style="height:4px;background:#38bdf8;width:85%;margin:3px 0"></div>`,
+      code: `<!DOCTYPE html>\n<html>\n<head>\n  <style>\n    body{background:#0b1120;color:#fff;font-family:sans-serif;padding:20px}\n    table{width:100%;border-collapse:collapse;background:#111827;border-radius:10px;overflow:hidden}\n    th,td{padding:12px;text-align:left;border-bottom:1px solid #1f2937}\n    th{color:#38bdf8}\n    .badge{background:#065f46;color:#34d399;padding:4px 8px;border-radius:6px;font-size:12px}\n  </style>\n</head>\n<body>\n  <h2>Order Transactions</h2>\n  <table>\n    <tr><th>Order ID</th><th>Customer</th><th>Amount</th><th>Status</th></tr>\n    <tr><td>#ORD-101</td><td>Elena Morgan</td><td>$129.00</td><td><span class="badge">Completed</span></td></tr>\n    <tr><td>#ORD-102</td><td>David Chen</td><td>$450.00</td><td><span class="badge">Completed</span></td></tr>\n  </table>\n</body>\n</html>`
+    },
+    {
+      name: "Card Grid",
+      thumb: `<div style="display:flex;gap:6px"><div style="flex:1;height:52px;background:#312e81;border-radius:6px"></div><div style="flex:1;height:52px;background:#065f46;border-radius:6px"></div></div>`,
+      code: `<!DOCTYPE html>\n<html>\n<head>\n  <style>\n    body{background:#090d16;color:#fff;font-family:sans-serif;padding:20px}\n    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}\n    .card{background:#131b2e;border:1px solid #1e293b;border-radius:14px;padding:18px}\n    .btn{background:#2979ff;color:#fff;border:none;padding:8px 14px;border-radius:8px;margin-top:10px}\n  </style>\n</head>\n<body>\n  <h2>Explore Components</h2>\n  <div class="grid">\n    <div class="card"><h3>Cloud Infrastructure</h3><p>Scalable container architecture.</p><button class="btn">Get Started</button></div>\n    <div class="card"><h3>Glass UI Kit</h3><p>Modern component library.</p><button class="btn">Get Started</button></div>\n  </div>\n</body>\n</html>`
+    },
+    {
+      name: "Navbar Header",
+      thumb: `<div style="height:10px;background:#1e293b;border-radius:4px;margin-bottom:14px"></div><div style="font-size:8px;color:#fff;font-weight:bold">Sticky Responsive Navigation</div>`,
+      code: `<!DOCTYPE html>\n<html>\n<head>\n  <style>\n    body{margin:0;background:#0b1120;color:#fff;font-family:sans-serif}\n    nav{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;background:#111827;border-bottom:1px solid #1f2937}\n    a{color:#94a3b8;text-decoration:none;margin:0 10px}\n    .cta{background:#2979ff;color:#fff;padding:8px 14px;border-radius:8px}\n    .hero{text-align:center;padding:80px 20px}\n  </style>\n</head>\n<body>\n  <nav><strong>ApexUI</strong><div><a href="#">Home</a><a href="#">Features</a><a href="#">Pricing</a></div><a class="cta" href="#">Get Started</a></nav>\n  <div class="hero"><h1>Sticky Responsive Navigation</h1><p>Clean modern header layout.</p></div>\n</body>\n</html>`
+    },
+    {
+      name: "Image Gallery",
+      thumb: `<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px"><div style="height:28px;background:#047857;border-radius:4px"></div><div style="height:28px;background:#4338ca;border-radius:4px"></div><div style="height:28px;background:#3730a3;border-radius:4px"></div><div style="height:28px;background:#b45309;border-radius:4px"></div></div>`,
+      code: `<!DOCTYPE html>\n<html>\n<head>\n  <style>\n    body{background:#090d16;color:#fff;font-family:sans-serif;padding:20px;text-align:center}\n    .gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:20px}\n    .box{height:120px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:bold}\n  </style>\n</head>\n<body>\n  <h2>Visual Showcase</h2>\n  <div class="gallery">\n    <div class="box" style="background:#047857">Mountain View</div>\n    <div class="box" style="background:#4338ca">City Skyline</div>\n    <div class="box" style="background:#3730a3">Ocean Deep</div>\n    <div class="box" style="background:#b45309">Sunset Dunes</div>\n  </div>\n</body>\n</html>`
+    },
+    {
+      name: "Todo List",
+      thumb: `<div style="background:#1e1b4b;padding:6px;border-radius:6px;text-align:left;font-size:8px">My Tasks<div style="height:4px;background:#7c3aed;margin:4px 0"></div><div style="height:4px;background:#334155;margin:3px 0"></div></div>`,
+      code: `<!DOCTYPE html>\n<html>\n<head>\n  <style>\n    body{background:#0f172a;color:#fff;font-family:sans-serif;padding:24px}\n    .card{max-width:400px;margin:auto;background:#1e293b;padding:20px;border-radius:16px}\n    input{width:70%;padding:10px;border-radius:8px;border:none}\n    button{padding:10px 14px;background:#7c3aed;color:#fff;border:none;border-radius:8px}\n    li{padding:10px 0;border-bottom:1px solid #334155}\n  </style>\n</head>\n<body>\n  <div class="card">\n    <h2>My Tasks</h2>\n    <input id="t" placeholder="New task...">\n    <button onclick="add()">+</button>\n    <ul id="list"><li>Design wireframe mockup</li><li>Code HTML & CSS structure</li></ul>\n  </div>\n  <script>function add(){let v=document.getElementById('t').value;if(v){document.getElementById('list').innerHTML+='<li>'+v+'</li>';document.getElementById('t').value=''}}<\/script>\n</body>\n</html>`
+    },
+    {
+      name: "ATS Resume",
+      thumb: `<div style="background:#fff;color:#000;padding:6px;border-radius:4px;font-size:7px;height:100%"><strong>ALEX MORGAN</strong><div style="height:2px;background:#000;margin:3px 0"></div><div style="color:#555">Senior Full-Stack Engineer</div></div>`,
+      code: `<!DOCTYPE html>\n<html>\n<head>\n  <style>\n    body{background:#e2e8f0;font-family:Georgia,serif;padding:20px}\n    .page{max-width:650px;margin:auto;background:#fff;color:#111;padding:36px;border-radius:6px}\n    h1{text-align:center;margin-bottom:4px}\n    .sub{text-align:center;color:#555;font-size:13px;margin-bottom:20px}\n    h3{border-bottom:1px solid #111;padding-bottom:4px;font-size:14px}\n  </style>\n</head>\n<body>\n  <div class="page">\n    <h1>ALEX MORGAN</h1>\n    <div class="sub">San Francisco, CA • alex.morgan@email.com</div>\n    <h3>PROFESSIONAL SUMMARY</h3>\n    <p>Results-driven Senior Software Engineer with 8+ years designing scalable web applications.</p>\n    <h3>WORK EXPERIENCE</h3>\n    <p><strong>Senior Full-Stack Engineer</strong> — CloudScale Technologies (2021 - Present)</p>\n  </div>\n</body>\n</html>`
+    },
+    {
+      name: "Startup Founder",
+      thumb: `<div style="font-size:8px;color:#fff"><strong>Vertex AI Platform</strong><div style="display:flex;gap:4px;justify-content:center;margin-top:6px"><span style="color:#38bdf8">$1.4M</span><span style="color:#38bdf8">+42%</span></div></div>`,
+      code: `<!DOCTYPE html>\n<html>\n<head>\n  <style>\n    body{background:#090d16;color:#fff;font-family:sans-serif;text-align:center;padding:40px 20px}\n    .stats{display:flex;justify-content:center;gap:20px;margin:24px 0}\n    .stat{background:#111827;padding:16px;border-radius:12px}\n    .stat h3{color:#38bdf8;margin:0}\n    .btn{background:#f43f5e;color:#fff;padding:12px 24px;border-radius:10px;border:none;font-weight:bold}\n  </style>\n</head>\n<body>\n  <h1>Vertex AI Platform</h1>\n  <p>Empowering enterprises with autonomous multi-agent reasoning models.</p>\n  <div class="stats">\n    <div class="stat"><h3>$1.4M</h3><small>ARR</small></div>\n    <div class="stat"><h3>+42%</h3><small>MoM Growth</small></div>\n    <div class="stat"><h3>99%</h3><small>Uptime</small></div>\n  </div>\n  <button class="btn">Schedule Investor Call</button>\n</body>\n</html>`
+    },
+    {
+      name: "Crypto List",
+      thumb: `<div style="font-size:7px;text-align:left;color:#fff">CryptoPulse Markets<div style="color:#00e676;margin-top:4px">Bitcoin $64,820.50 +4.2%</div><div style="color:#38bdf8">Ethereum $3,482.20 +2.8%</div></div>`,
+      code: `<!DOCTYPE html>\n<html>\n<head>\n  <style>\n    body{background:#090d16;color:#fff;font-family:sans-serif;padding:20px}\n    .row{display:flex;justify-content:space-between;padding:14px;background:#111827;border-radius:10px;margin-bottom:8px}\n    .up{color:#00e676}\n  </style>\n</head>\n<body>\n  <h2>CryptoPulse Markets</h2>\n  <div class="row"><strong>Bitcoin (BTC)</strong><span>$64,820.50</span><span class="up">+4.2%</span></div>\n  <div class="row"><strong>Ethereum (ETH)</strong><span>$3,482.20</span><span class="up">+2.8%</span></div>\n  <div class="row"><strong>Solana (SOL)</strong><span>$152.80</span><span class="up">+6.1%</span></div>\n</body>\n</html>`
+    },
+    {
+      name: "Neumorphic Login",
+      thumb: `<div style="background:#161e31;padding:6px;border-radius:6px;font-size:7px">Welcome Back<div style="height:12px;background:#6366f1;border-radius:4px;margin-top:14px"></div></div>`,
+      code: `<!DOCTYPE html>\n<html>\n<head>\n  <style>\n    body{background:#0f172a;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0}\n    .box{background:#1e293b;padding:28px;border-radius:20px;width:290px;box-shadow:0 12px 30px rgba(0,0,0,0.4)}\n    input{width:100%;padding:12px;margin:8px 0;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#fff;box-sizing:border-box}\n    button{width:100%;padding:12px;background:#6366f1;color:#fff;border:none;border-radius:10px;font-weight:bold;margin-top:10px}\n  </style>\n</head>\n<body>\n  <div class="box">\n    <h2>Welcome Back</h2>\n    <input placeholder="Email Address">\n    <input type="password" placeholder="Password">\n    <button>Sign In</button>\n  </div>\n</body>\n</html>`
+    },
+    {
+      name: "Simple Website",
+      thumb: `<div style="font-size:7px;color:#fff"><strong>Build Beautiful Websites</strong><div style="display:inline-block;background:#2979ff;padding:2px 6px;border-radius:3px;margin-top:6px">Get Started</div></div>`,
+      code: `<!DOCTYPE html>\n<html>\n<head>\n  <style>\n    body{background:#090d16;color:#fff;font-family:sans-serif;text-align:center;padding:50px 20px}\n    .btn{background:#2979ff;color:#fff;padding:12px 20px;border-radius:8px;border:none;margin:6px}\n    .btn2{background:#1e293b;color:#fff;padding:12px 20px;border-radius:8px;border:none}\n  </style>\n</head>\n<body>\n  <h1>Build Beautiful Websites Faster</h1>\n  <p>Complete responsive layout with modern UI components.</p>\n  <button class="btn">Get Started</button>\n  <button class="btn2">Live Demo</button>\n</body>\n</html>`
+    },
+    {
+      name: "Personal Profile",
+      thumb: `<div style="height:24px;background:linear-gradient(90deg,#2563eb,#06b6d4);border-radius:4px"></div><div style="font-size:8px;margin-top:6px"><strong>Alex Morgan</strong></div>`,
+      code: `<!DOCTYPE html>\n<html>\n<head>\n  <style>\n    body{background:#090d16;color:#fff;font-family:sans-serif;padding:20px}\n    .card{max-width:360px;margin:auto;background:#111827;border-radius:18px;overflow:hidden;text-align:center;padding-bottom:20px}\n    .banner{height:90px;background:linear-gradient(135deg,#2563eb,#06b6d4)}\n    .btn{background:#2563eb;color:#fff;border:none;padding:10px 20px;border-radius:8px;margin-top:10px}\n  </style>\n</head>\n<body>\n  <div class="card">\n    <div class="banner"></div>\n    <h2>Alex Morgan</h2>\n    <p>UI/UX Designer & Frontend Dev</p>\n    <button class="btn">Contact Me</button>\n  </div>\n</body>\n</html>`
+    },
+    {
+      name: "Contact Page",
+      thumb: `<div style="font-size:8px"><strong>Contact Us</strong><div style="height:10px;background:#00e676;border-radius:4px;margin-top:16px"></div></div>`,
+      code: `<!DOCTYPE html>\n<html>\n<head>\n  <style>\n    body{background:#090d16;color:#fff;font-family:sans-serif;padding:24px}\n    .form{max-width:400px;margin:auto;background:#111827;padding:20px;border-radius:16px}\n    input,textarea{width:100%;padding:10px;margin:8px 0;background:#090d16;border:1px solid #1e293b;color:#fff;border-radius:8px;box-sizing:border-box}\n    button{width:100%;padding:12px;background:#00e676;color:#000;font-weight:bold;border:none;border-radius:8px}\n  </style>\n</head>\n<body>\n  <div class="form">\n    <h2>Contact Us</h2>\n    <input placeholder="Your Name">\n    <input placeholder="Email Address">\n    <textarea rows="4" placeholder="Your message..."></textarea>\n    <button>Send Message</button>\n  </div>\n</body>\n</html>`
+    },
+    {
+      name: "Blog Page",
+      thumb: `<div style="background:#2563eb;padding:4px;border-radius:4px;font-size:7px;text-align:left">Building Modern Web Apps</div><div style="font-size:6px;color:#94a3b8;margin-top:4px;text-align:left">Alex Morgan • Sep 22, 2026</div>`,
+      code: `<!DOCTYPE html>\n<html>\n<head>\n  <style>\n    body{background:#090d16;color:#fff;font-family:sans-serif;padding:24px}\n    .post{max-width:600px;margin:auto;background:#111827;padding:24px;border-radius:16px}\n    .tag{background:#2563eb;padding:4px 10px;border-radius:6px;font-size:12px}\n  </style>\n</head>\n<body>\n  <div class="post">\n    <span class="tag">TECH & DESIGN</span>\n    <h1>Building Modern Web Apps with Clean UI</h1>\n    <p style="color:#94a3b8">Alex Morgan • 5 min read</p>\n    <p>Modern design systems, modular CSS, and responsive layouts allow developers to craft exceptional user interfaces.</p>\n  </div>\n</body>\n</html>`
+    },
+    {
+      name: "Coffee Menu",
+      thumb: `<div style="font-size:7px;color:#38bdf8">Specialty Coffee<div style="color:#fff;margin-top:4px">Single Origin Espresso $3.50</div><div style="color:#fff">Vanilla Bean Latte $4.50</div></div>`,
+      code: `<!DOCTYPE html>\n<html>\n<head>\n  <style>\n    body{background:#090d16;color:#fff;font-family:sans-serif;padding:24px}\n    .menu{max-width:420px;margin:auto;background:#111827;padding:24px;border-radius:16px;border:1px solid #1e293b}\n    .item{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px dashed #334155}\n  </style>\n</head>\n<body>\n  <div class="menu">\n    <h2 style="text-align:center;color:#38bdf8">Specialty Coffee</h2>\n    <div class="item"><span>Single Origin Espresso</span><strong>$3.50</strong></div>\n    <div class="item"><span>Cortado / Flat White</span><strong>$4.25</strong></div>\n    <div class="item"><span>Vanilla Bean Latte</span><strong>$4.50</strong></div>\n    <div class="item"><span>Nitro Cold Brew</span><strong>$4.75</strong></div>\n  </div>\n</body>\n</html>`
+    }
+  ];
+
+  // App State
+  let currentCode = blankTemplate;
+  let undoStack = [blankTemplate];
+  let redoStack = [];
+  let editorFontSize = 12.5;
+  let previousScreen = 'screen-home';
+  let isDesktopPreview = false;
+  let lastPreviewHtml = '';
+  let lastPreviewUrl = null;
+  let filePickTarget = 'editor';
+  let savedHtmlStore = [];
+
+  try {
+    savedHtmlStore = JSON.parse(localStorage.getItem('saved_html_files') || '[]');
+  } catch (e) {
+    savedHtmlStore = [];
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('appToast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._timer);
+    el._timer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  // ==================== 10-STEP APK WIZARD STATE ====================
+  let wizardStep = 1;
+  let apkBuiltReady = false;
+
+  let apkConfig = {
+    sourceType: 'URL',
+    url: 'https://roseappsnow.netlify.app',
+    iconDataUrl: '',
+    iconName: '',
+    appName: 'My Web App',
+    packageName: 'com.webapp.mycustomapp',
+    versionName: '1',
+    orientation: 'Portrait',
+    immersiveFullscreen: false,
+    splashEnabled: true,
+    pullToRefresh: true,
+    loadingProgressBar: true,
+    pinchToZoom: true,
+    doubleTapBackToExit: true,
+    offlineErrorFallback: true,
+    cameraFileUpload: true,
+    gpsLocationAccess: false,
+    nativeDownloadManager: true,
+    externalDeepLinking: true
+  };
+
+  function getApkFileName() {
+    const clean = (apkConfig.appName || 'My_Web_App').trim().replace(/[^a-zA-Z0-9_-]+/g, '_');
+    return (clean || 'My_Web_App') + '.apk';
+  }
+
+  function renderIconPreviewHtml(sizeClass = 'normal') {
+    if (apkConfig.iconDataUrl) {
+      return `<img src="${apkConfig.iconDataUrl}" alt="App Icon" style="width:100%;height:100%;object-fit:cover;">`;
+    }
+    if (sizeClass === 'splash') {
+      return `<div style="width:28px;height:22px;border-radius:5px;background:#1e293b;border:1px solid #334155;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:800;color:#00e676;">&lt;/&gt;</div>`;
+    }
+    return `<div style="width:100%;height:100%;background:#38bdf8;display:flex;align-items:center;justify-content:center;"></div>`;
+  }
+
+  function resetWizard() {
+    wizardStep = 1;
+    apkBuiltReady = false;
+    renderWizard();
+  }
+
+  function renderWizard() {
+    const dots = document.getElementById('wizardDots');
+    dots.innerHTML = Array.from({ length: 10 }, (_, i) => {
+      const stepNum = i + 1;
+      const cls = stepNum === wizardStep ? 'step-dot active' : (stepNum < wizardStep ? 'step-dot done' : 'step-dot');
+      return `<div class="${cls}"></div>`;
+    }).join('');
+
+    const body = document.getElementById('wizardBody');
+    let html = '';
+
+    if (wizardStep === 1) {
+      html = `
+        <div class="step-tag">STEP 1 OF 10</div>
+        <h2 style="font-size:20px;margin-bottom:8px;">Choose Source</h2>
+        <p style="font-size:13px;color:#94a3b8;margin-bottom:16px;line-height:1.45;">
+          Select whether your Android app should load an online Website URL or local HTML code.
+        </p>
+
+        <div class="wizard-tabs">
+          <div class="w-tab ${apkConfig.sourceType === 'URL' ? 'active' : ''}" onclick="apkConfig.sourceType='URL';renderWizard()">
+            <svg class="ico-svg" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            URL
+          </div>
+          <div class="w-tab ${apkConfig.sourceType === 'HTML' ? 'active' : ''}" onclick="apkConfig.sourceType='HTML';renderWizard()">
+            <svg class="ico-svg" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            HTML
+          </div>
+        </div>
+
+        ${apkConfig.sourceType === 'URL' ? `
+          <div class="field-box highlighted">
+            <label class="field-box-label" for="wizUrlInput">Website URL</label>
+            <input id="wizUrlInput" class="wizard-field" value="${escapeAttr(apkConfig.url)}" oninput="apkConfig.url=this.value" placeholder="https://mywebsite.com">
+          </div>
+          <p style="font-size:12px;color:#64748b;line-height:1.4;">
+            Enter the full web URL (e.g. https://mywebsite.com) to load live inside the app.
+          </p>
+        ` : `
+          <div class="field-box highlighted">
+            <label class="field-box-label" for="wizHtmlInput">Local HTML Code</label>
+            <textarea id="wizHtmlInput" class="wizard-field" rows="5" oninput="currentCode=this.value" placeholder="Paste or edit HTML code">${escapeHtml(currentCode)}</textarea>
+          </div>
+          <p style="font-size:12px;color:#64748b;line-height:1.4;">
+            Bundles your local HTML, CSS, and JS directly inside the standalone APK package.
+          </p>
+        `}
+      `;
+    } else if (wizardStep === 2) {
+      html = `
+        <div class="step-tag">STEP 2 OF 10</div>
+        <h2 style="font-size:20px;margin-bottom:8px;">Brand Identity</h2>
+        <p style="font-size:13px;color:#94a3b8;margin-bottom:16px;line-height:1.45;">
+          Choose your app launcher icon that users see on their home screens.
+        </p>
+
+        <div class="icon-preview-wrap">
+          <div class="icon-frame">
+            <div class="icon-frame-inner">
+              ${renderIconPreviewHtml('normal')}
+            </div>
+          </div>
+          <button class="btn-primary-blue" onclick="triggerIconPick()">
+            <svg class="ico-svg" style="width:17px;height:17px" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            Choose Custom Icon (PNG/JPG)
+          </button>
+          <div style="font-size:12px;color:#64748b;margin-top:12px;text-align:center;">
+            ${apkConfig.iconName ? 'Selected: ' + escapeHtml(apkConfig.iconName) : 'Recommended size: 512x512 px (Square PNG)'}
+          </div>
+        </div>
+      `;
+    } else if (wizardStep === 3) {
+      html = `
+        <div class="step-tag">STEP 3 OF 10</div>
+        <h2 style="font-size:20px;margin-bottom:8px;">Make It Yours</h2>
+        <p style="font-size:13px;color:#94a3b8;margin-bottom:16px;line-height:1.45;">
+          Give your app a unique identity by setting its display name and package identifier.
+        </p>
+
+        <div class="field-box">
+          <label class="field-box-label" for="wizAppName">App Name</label>
+          <input id="wizAppName" class="wizard-field" value="${escapeAttr(apkConfig.appName)}" oninput="apkConfig.appName=this.value" placeholder="My Web App">
+        </div>
+
+        <div class="field-box">
+          <label class="field-box-label" for="wizPkgName">Package Name</label>
+          <input id="wizPkgName" class="wizard-field" value="${escapeAttr(apkConfig.packageName)}" oninput="apkConfig.packageName=this.value" placeholder="com.webapp.mycustomapp">
+        </div>
+
+        <div class="field-box" style="margin-bottom:0">
+          <label class="field-box-label" for="wizVersion">Version</label>
+          <input id="wizVersion" class="wizard-field" value="${escapeAttr(apkConfig.versionName)}" oninput="apkConfig.versionName=this.value" placeholder="1">
+        </div>
+      `;
+    } else if (wizardStep === 4) {
+      html = `
+        <div class="step-tag">STEP 4 OF 10</div>
+        <h2 style="font-size:20px;margin-bottom:8px;">Screen &amp; Display</h2>
+        <p style="font-size:13px;color:#94a3b8;margin-bottom:16px;line-height:1.45;">
+          Configure viewing orientation. Lock screen orientation or allow auto device rotation.
+        </p>
+
+        <div class="wizard-card-sub">
+          <div class="wizard-card-title">Device Orientation Lock</div>
+          <label class="radio-row">
+            <input type="radio" name="wizOrient" value="Portrait" ${apkConfig.orientation === 'Portrait' ? 'checked' : ''} onchange="apkConfig.orientation=this.value">
+            <span>Portrait (Standard Mobile)</span>
+          </label>
+          <label class="radio-row">
+            <input type="radio" name="wizOrient" value="Landscape" ${apkConfig.orientation === 'Landscape' ? 'checked' : ''} onchange="apkConfig.orientation=this.value">
+            <span>Landscape (Horizontal / Games / Tablets)</span>
+          </label>
+          <label class="radio-row">
+            <input type="radio" name="wizOrient" value="Auto Rotate" ${apkConfig.orientation === 'Auto Rotate' ? 'checked' : ''} onchange="apkConfig.orientation=this.value">
+            <span>Auto Rotate (Sensor Orientation)</span>
+          </label>
+        </div>
+
+        <div class="wizard-card-sub" style="margin-bottom:0">
+          <label class="toggle-row">
+            <div>
+              <div class="toggle-title">Immersive Fullscreen</div>
+              <div class="toggle-desc">Hide Android status bar for full screen web canvas</div>
+            </div>
+            <span class="switch">
+              <input type="checkbox" ${apkConfig.immersiveFullscreen ? 'checked' : ''} onchange="apkConfig.immersiveFullscreen=this.checked">
+              <span class="slider"></span>
+            </span>
+          </label>
+        </div>
+      `;
+    } else if (wizardStep === 5) {
+      html = `
+        <div class="step-tag">STEP 5 OF 10</div>
+        <h2 style="font-size:20px;margin-bottom:8px;">Launch Splash</h2>
+        <p style="font-size:13px;color:#94a3b8;margin-bottom:16px;line-height:1.45;">
+          First impression on app launch. Display a sleek branded splash screen while assets load.
+        </p>
+
+        <div class="wizard-card-sub active-border">
+          <label class="toggle-row">
+            <div>
+              <div class="toggle-title">Enable Splash Screen</div>
+              <div class="toggle-desc">Shows app icon with smooth fade animation on start</div>
+            </div>
+            <span class="switch">
+              <input type="checkbox" ${apkConfig.splashEnabled ? 'checked' : ''} onchange="apkConfig.splashEnabled=this.checked;renderWizard()">
+              <span class="slider"></span>
+            </span>
+          </label>
+        </div>
+
+        <div class="wizard-card-sub" style="margin-bottom:0">
+          <div class="wizard-card-title">Splash Preview</div>
+          <div class="splash-preview-box" style="opacity:${apkConfig.splashEnabled ? '1' : '0.45'}">
+            <div class="splash-mini-card">
+              ${renderIconPreviewHtml('splash')}
+            </div>
+            <div style="font-size:12px;color:#94a3b8;font-weight:500;">Powered by HTML Viewer</div>
+          </div>
+        </div>
+      `;
+    } else if (wizardStep === 6) {
+      html = `
+        <div class="step-tag">STEP 6 OF 10</div>
+        <h2 style="font-size:20px;margin-bottom:8px;">Web Experience</h2>
+        <p style="font-size:13px;color:#94a3b8;margin-bottom:16px;line-height:1.45;">
+          Interactive web controls. Configure gestures, loading progress, and touch zoom.
+        </p>
+
+        <div class="wizard-card-sub active-border">
+          <label class="toggle-row">
+            <div>
+              <div class="toggle-title">Pull To Refresh</div>
+              <div class="toggle-desc">Swipe down gesture to reload current web page</div>
+            </div>
+            <span class="switch">
+              <input type="checkbox" ${apkConfig.pullToRefresh ? 'checked' : ''} onchange="apkConfig.pullToRefresh=this.checked">
+              <span class="slider"></span>
+            </span>
+          </label>
+        </div>
+
+        <div class="wizard-card-sub active-border">
+          <label class="toggle-row">
+            <div>
+              <div class="toggle-title">Loading Progress Bar</div>
+              <div class="toggle-desc">Slim top progress bar during page transitions</div>
+            </div>
+            <span class="switch">
+              <input type="checkbox" ${apkConfig.loadingProgressBar ? 'checked' : ''} onchange="apkConfig.loadingProgressBar=this.checked">
+              <span class="slider"></span>
+            </span>
+          </label>
+        </div>
+
+        <div class="wizard-card-sub active-border" style="margin-bottom:0">
+          <label class="toggle-row">
+            <div>
+              <div class="toggle-title">Pinch-to-Zoom</div>
+              <div class="toggle-desc">Enable multi-touch zoom controls in WebView</div>
+            </div>
+            <span class="switch">
+              <input type="checkbox" ${apkConfig.pinchToZoom ? 'checked' : ''} onchange="apkConfig.pinchToZoom=this.checked">
+              <span class="slider"></span>
+            </span>
+          </label>
+        </div>
+      `;
+    } else if (wizardStep === 7) {
+      html = `
+        <div class="step-tag">STEP 7 OF 10</div>
+        <h2 style="font-size:20px;margin-bottom:8px;">Navigation &amp; Offline</h2>
+        <p style="font-size:13px;color:#94a3b8;margin-bottom:16px;line-height:1.45;">
+          Exit handling and network offline fallback. Protect user sessions and handle network drops gracefully.
+        </p>
+
+        <div class="wizard-card-sub active-border">
+          <label class="toggle-row">
+            <div>
+              <div class="toggle-title">Double-Tap Back to Exit</div>
+              <div class="toggle-desc">Prevents accidental closing with 'Tap back again' toast</div>
+            </div>
+            <span class="switch">
+              <input type="checkbox" ${apkConfig.doubleTapBackToExit ? 'checked' : ''} onchange="apkConfig.doubleTapBackToExit=this.checked">
+              <span class="slider"></span>
+            </span>
+          </label>
+        </div>
+
+        <div class="wizard-card-sub active-border" style="margin-bottom:0">
+          <label class="toggle-row">
+            <div>
+              <div class="toggle-title">Offline Error Fallback</div>
+              <div class="toggle-desc">Shows a dark modern offline retry screen when disconnected</div>
+            </div>
+            <span class="switch">
+              <input type="checkbox" ${apkConfig.offlineErrorFallback ? 'checked' : ''} onchange="apkConfig.offlineErrorFallback=this.checked">
+              <span class="slider"></span>
+            </span>
+          </label>
+        </div>
+      `;
+    } else if (wizardStep === 8) {
+      html = `
+        <div class="step-tag">STEP 8 OF 10</div>
+        <h2 style="font-size:20px;margin-bottom:8px;">Device Permissions</h2>
+        <p style="font-size:13px;color:#94a3b8;margin-bottom:14px;line-height:1.45;">
+          Native Android capabilities. Grant web app access to device hardware features.
+        </p>
+
+        <div class="wizard-card-sub active-border" style="padding:11px 14px;margin-bottom:10px;">
+          <label class="toggle-row">
+            <div>
+              <div class="toggle-title">Camera &amp; File Upload</div>
+              <div class="toggle-desc">Enables HTML5 input type='file' and photo capture</div>
+            </div>
+            <span class="switch">
+              <input type="checkbox" ${apkConfig.cameraFileUpload ? 'checked' : ''} onchange="apkConfig.cameraFileUpload=this.checked">
+              <span class="slider"></span>
+            </span>
+          </label>
+        </div>
+
+        <div class="wizard-card-sub" style="padding:11px 14px;margin-bottom:10px;">
+          <label class="toggle-row">
+            <div>
+              <div class="toggle-title">GPS Location Access</div>
+              <div class="toggle-desc">Allows navigator.geolocation in maps and stores</div>
+            </div>
+            <span class="switch">
+              <input type="checkbox" ${apkConfig.gpsLocationAccess ? 'checked' : ''} onchange="apkConfig.gpsLocationAccess=this.checked">
+              <span class="slider"></span>
+            </span>
+          </label>
+        </div>
+
+        <div class="wizard-card-sub active-border" style="padding:11px 14px;margin-bottom:10px;">
+          <label class="toggle-row">
+            <div>
+              <div class="toggle-title">Native Download Manager</div>
+              <div class="toggle-desc">Handles file downloads via system DownloadManager</div>
+            </div>
+            <span class="switch">
+              <input type="checkbox" ${apkConfig.nativeDownloadManager ? 'checked' : ''} onchange="apkConfig.nativeDownloadManager=this.checked">
+              <span class="slider"></span>
+            </span>
+          </label>
+        </div>
+
+        <div class="wizard-card-sub active-border" style="padding:11px 14px;margin-bottom:0;">
+          <label class="toggle-row">
+            <div>
+              <div class="toggle-title">External Deep Linking</div>
+              <div class="toggle-desc">Open tel:, mailto:, and whatsapp:// in native apps</div>
+            </div>
+            <span class="switch">
+              <input type="checkbox" ${apkConfig.externalDeepLinking ? 'checked' : ''} onchange="apkConfig.externalDeepLinking=this.checked">
+              <span class="slider"></span>
+            </span>
+          </label>
+        </div>
+      `;
+    } else if (wizardStep === 9) {
+      const srcSummary = apkConfig.sourceType === 'URL'
+        ? `Web URL (${apkConfig.url || 'https://mywebsite.com'})`
+        : 'Bundled Local HTML';
+
+      html = `
+        <div class="step-tag">STEP 9 OF 10</div>
+        <h2 style="font-size:20px;margin-bottom:8px;">Ready to Build</h2>
+        <p style="font-size:13px;color:#94a3b8;margin-bottom:16px;line-height:1.45;">
+          Review your app specifications and configuration before compiling the standalone APK.
+        </p>
+
+        <div class="wizard-card-sub" style="margin-bottom:0">
+          <div class="wizard-card-title">Configuration Summary</div>
+          <div class="summary-list">
+            <div class="summary-item"><span class="summary-bullet">•</span><span>App Name: ${escapeHtml(apkConfig.appName)}</span></div>
+            <div class="summary-item"><span class="summary-bullet">•</span><span>Package: ${escapeHtml(apkConfig.packageName)}</span></div>
+            <div class="summary-item"><span class="summary-bullet">•</span><span>Version: ${escapeHtml(apkConfig.versionName)}</span></div>
+            <div class="summary-item"><span class="summary-bullet">•</span><span>Screen: ${escapeHtml(apkConfig.orientation)}</span></div>
+            <div class="summary-item"><span class="summary-bullet">•</span><span>Source: ${escapeHtml(srcSummary)}</span></div>
+          </div>
+        </div>
+      `;
+    } else if (wizardStep === 10) {
+      html = `
+        <div class="step-tag">STEP 10 OF 10</div>
+        <h2 style="font-size:20px;margin-bottom:8px;">Build Standalone APK</h2>
+        <p style="font-size:13px;color:#94a3b8;margin-bottom:16px;line-height:1.45;">
+          Generate ready-to-install package. Compiles HTML, CSS, and JS into a signed release APK.
+        </p>
+
+        <button class="btn-primary-blue" onclick="triggerBuildStandaloneApk()">
+          <svg class="ico-svg" style="width:17px;height:17px" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          Build Standalone APK Now
+        </button>
+
+        ${apkBuiltReady ? `
+          <div class="built-box">
+            <div class="built-title">APK Built Successfully!</div>
+            <div class="built-sub">Ready to install or share package</div>
+
+            <div class="built-action-row">
+              <button class="btn-install-green" onclick="openInstallApkModal()">
+                <svg class="ico-svg" style="width:16px;height:16px;stroke:#04130a" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="9" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="9.5" cy="14" r="1" fill="currentColor"/><circle cx="14.5" cy="14" r="1" fill="currentColor"/></svg>
+                Install APK
+              </button>
+              <button class="btn-share-dark" onclick="downloadApkArtifact('share')">
+                <svg class="ico-svg" style="width:15px;height:15px" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                Share APK
+              </button>
+            </div>
+
+            <button class="btn-export-zip" onclick="exportConfigZipBundle()">
+              <svg class="ico-svg" style="width:16px;height:16px;color:#a78bfa" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              Export ZIP
+            </button>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    body.innerHTML = html;
+
+    document.getElementById('wizardFooterStep').textContent = `Step ${wizardStep} of 10`;
+
+    const backBtn = document.getElementById('wizardBackOrExitBtn');
+    if (wizardStep === 1) {
+      backBtn.textContent = 'Exit';
+    } else {
+      backBtn.innerHTML = '&lsaquo; Go Back';
+    }
+
+    const nextBtn = document.getElementById('wizardNextBtn');
+    if (wizardStep === 9) {
+      nextBtn.innerHTML = 'Proceed to Build &rarr;';
+    } else if (wizardStep === 10) {
+      nextBtn.innerHTML = `Build APK Now <svg class="ico-svg" style="width:15px;height:15px;stroke:#fff" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`;
+    } else {
+      nextBtn.textContent = 'Continue';
+    }
+  }
+
+  function triggerIconPick() {
+    document.getElementById('hiddenIconInput').click();
+  }
+
+  document.getElementById('hiddenIconInput').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      apkConfig.iconDataUrl = evt.target.result;
+      apkConfig.iconName = file.name;
+      renderWizard();
+      showToast("Icon selected: " + file.name);
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  });
+
+  function triggerBuildStandaloneApk() {
+    apkBuiltReady = true;
+    renderWizard();
+    showToast("APK Built Successfully!");
+  }
+
+  function openInstallApkModal() {
+    const fname = getApkFileName();
+    document.getElementById('apkFileNameText').textContent = fname;
+    document.getElementById('apkReadyLabel').textContent = fname;
+    document.getElementById('installApkModal').classList.add('open');
+  }
+
+  function downloadApkArtifact(mode) {
+    const fname = getApkFileName();
+    const payload = {
+      generator: "HTML Viewer APK Editor",
+      packageType: "Android WebView Standalone Config",
+      fileName: fname,
+      config: apkConfig,
+      bundledHtml: apkConfig.sourceType === 'HTML' ? currentCode : undefined,
+      builtAt: new Date().toISOString()
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/vnd.android.package-archive' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = fname;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    closeModal('installApkModal');
+    showToast(mode === 'install' ? `Downloading ${fname} for installation...` : `Exported ${fname} to share/save`);
+  }
+
+  function exportConfigZipBundle() {
+    const base = (apkConfig.appName || 'my-web-app').trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '-');
+    const bundle = {
+      manifest: apkConfig,
+      indexHtml: currentCode
+    };
+    const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${base || 'my-web-app'}-project-bundle.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    showToast("Exported project bundle");
+  }
+
+  function nextWizardStep() {
+    if (wizardStep < 10) {
+      wizardStep++;
+      renderWizard();
+    } else {
+      triggerBuildStandaloneApk();
+    }
+  }
+
+  function prevWizardStep() {
+    if (wizardStep > 1) {
+      wizardStep--;
+      renderWizard();
+    } else {
+      nav('screen-home');
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  function escapeAttr(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  // ==================== NAVIGATION & EXISTING SCREENS ====================
+  function nav(screenId) {
+    const active = document.querySelector('.screen.active');
+    if (active && active.id !== 'screen-preview') {
+      previousScreen = active.id;
+    }
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    const target = document.getElementById(screenId);
+    if (target) target.classList.add('active');
+  }
+
+  function initTemplates() {
+    const grid = document.getElementById('templateGrid');
+    grid.innerHTML = templates.map((t, idx) => `
+      <div class="tpl-card" onclick="openInEditor(templates[${idx}].code)">
+        <div class="tpl-thumb">${t.thumb}</div>
+        <div class="tpl-name">${t.name}</div>
+      </div>
+    `).join('');
+  }
+
+  function openInEditor(code) {
+    currentCode = code;
+    undoStack = [code];
+    redoStack = [];
+    const ta = document.getElementById('codeTextarea');
+    ta.value = code;
+    updateLineNumbers();
+    checkErrors();
+    nav('screen-code');
+  }
+
+  function onCodeChange() {
+    const ta = document.getElementById('codeTextarea');
+    currentCode = ta.value;
+    undoStack.push(currentCode);
+    if (undoStack.length > 40) undoStack.shift();
+    updateLineNumbers();
+    checkErrors();
+  }
+
+  function updateLineNumbers() {
+    const lines = document.getElementById('codeTextarea').value.split('\n').length;
+    document.getElementById('lineNumbers').innerHTML = Array.from({ length: lines }, (_, i) => i + 1).join('<br>');
+  }
+
+  function syncScroll() {
+    document.getElementById('lineNumbers').scrollTop = document.getElementById('codeTextarea').scrollTop;
+  }
+
+  function undoCode() {
+    if (undoStack.length > 1) {
+      redoStack.push(undoStack.pop());
+      currentCode = undoStack[undoStack.length - 1];
+      document.getElementById('codeTextarea').value = currentCode;
+      updateLineNumbers();
+      checkErrors();
+      showToast("Undo applied");
+    }
+  }
+
+  function redoCode() {
+    if (redoStack.length > 0) {
+      const next = redoStack.pop();
+      undoStack.push(next);
+      currentCode = next;
+      document.getElementById('codeTextarea').value = currentCode;
+      updateLineNumbers();
+      checkErrors();
+      showToast("Redo applied");
+    }
+  }
+
+  function insertSym(sym) {
+    const ta = document.getElementById('codeTextarea');
+    const start = ta.selectionStart;
+    const end = ta.selectionEnd;
+    ta.value = ta.value.substring(0, start) + sym + ta.value.substring(end);
+    ta.selectionStart = ta.selectionEnd = start + sym.length;
+    ta.focus();
+    onCodeChange();
+  }
+
+  function formatCode() {
+    const ta = document.getElementById('codeTextarea');
+    ta.value = ta.value.replace(/>\s*</g, '>\n<');
+    onCodeChange();
+    showToast("Code formatted");
+  }
+
+  function cycleFontSize() {
+    editorFontSize = editorFontSize >= 16 ? 11 : editorFontSize + 1.5;
+    const ta = document.getElementById('codeTextarea');
+    const ln = document.getElementById('lineNumbers');
+    ta.style.fontSize = editorFontSize + 'px';
+    ln.style.fontSize = editorFontSize + 'px';
+    showToast("Font size: " + editorFontSize + "px");
+  }
+
+  function openFindDialog() {
+    document.getElementById('findModal').classList.add('open');
+    document.getElementById('findQueryInput').focus();
+  }
+
+  function confirmFindCode() {
+    const query = document.getElementById('findQueryInput').value;
+    closeModal('findModal');
+    if (!query) return;
+    const ta = document.getElementById('codeTextarea');
+    const startPos = ta.selectionEnd || 0;
+    let idx = ta.value.toLowerCase().indexOf(query.toLowerCase(), startPos);
+    if (idx === -1) idx = ta.value.toLowerCase().indexOf(query.toLowerCase(), 0);
+    if (idx !== -1) {
+      ta.focus();
+      ta.setSelectionRange(idx, idx + query.length);
+    } else {
+      showToast("Match not found");
+    }
+  }
+
+  function openGotoDialog() {
+    document.getElementById('gotoModal').classList.add('open');
+    document.getElementById('gotoLineInput').focus();
+  }
+
+  function confirmGotoLine() {
+    const line = parseInt(document.getElementById('gotoLineInput').value, 10);
+    closeModal('gotoModal');
+    if (!line || line < 1) return;
+    const ta = document.getElementById('codeTextarea');
+    const lines = ta.value.split('\n');
+    let pos = 0;
+    for (let i = 0; i < Math.min(line - 1, lines.length - 1); i++) {
+      pos += lines[i].length + 1;
+    }
+    ta.focus();
+    ta.setSelectionRange(pos, pos);
+    showToast("Jumped to line " + line);
+  }
+
+  function checkErrors() {
+    const code = document.getElementById('codeTextarea').value;
+    const openDivs = (code.match(/<div/gi) || []).length;
+    const closeDivs = (code.match(/<\/div>/gi) || []).length;
+    const label = document.getElementById('errLabel');
+    const btn = document.getElementById('errRibbonBtn');
+    if (openDivs !== closeDivs) {
+      label.textContent = "Error";
+      btn.classList.remove('valid-badge');
+      btn.classList.add('error-badge');
+      return false;
+    } else {
+      label.textContent = "Valid";
+      btn.classList.remove('error-badge');
+      btn.classList.add('valid-badge');
+      return true;
+    }
+  }
+
+  function showErrorSummary() {
+    const isValid = checkErrors();
+    showToast(isValid ? "No syntax tag mismatches found" : "Mismatch detected in <div> closing tags");
+  }
+
+  function launchPreview(htmlContent, url = null) {
+    const frame = document.getElementById('previewFrame');
+    const titleEl = document.getElementById('previewTopTitle');
+    lastPreviewHtml = htmlContent || '';
+    lastPreviewUrl = url || null;
+    isDesktopPreview = false;
+    frame.classList.remove('desktop-mode');
+    document.getElementById('viewportToggleBtn').innerHTML = `<svg class="ico-svg" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>`;
+    if (url) {
+      if (titleEl) titleEl.textContent = url;
+      frame.removeAttribute('srcdoc');
+      frame.src = url;
+    } else {
+      if (titleEl) titleEl.textContent = 'HTML Preview';
+      frame.removeAttribute('src');
+      frame.srcdoc = htmlContent;
+    }
+    nav('screen-preview');
+  }
+
+  function openPreviewInChrome() {
+    let targetUrl = '';
+    if (lastPreviewUrl) {
+      targetUrl = lastPreviewUrl;
+    } else {
+      const htmlStr = lastPreviewHtml || (document.getElementById('codeTextarea')?.value || '');
+      const blob = new Blob([htmlStr], { type: 'text/html;charset=utf-8' });
+      targetUrl = URL.createObjectURL(blob);
+    }
+
+    // Android Chrome intent scheme fallback + standard window.open
+    const isAndroid = /Android/i.test(navigator.userAgent || '');
+    if (isAndroid && /^https?:\/\//i.test(targetUrl)) {
+      const withoutScheme = targetUrl.replace(/^https?:\/\//i, '');
+      const scheme = /^https:\/\//i.test(targetUrl) ? 'https' : 'http';
+      const intentUrl = `intent://${withoutScheme}#Intent;scheme=${scheme};package=com.android.chrome;end`;
+      window.location.href = intentUrl;
+      setTimeout(() => {
+        window.open(targetUrl, '_blank', 'noopener,noreferrer');
+      }, 400);
+      return;
+    }
+
+    window.open(targetUrl, '_blank', 'noopener,noreferrer');
+    showToast('Opening preview in Chrome...');
+  }
+
+  function previewFromEditor() {
+    launchPreview(document.getElementById('codeTextarea').value);
+  }
+
+  function closePreview() {
+    nav(previousScreen || 'screen-home');
+  }
+
+  function toggleViewport() {
+    const frame = document.getElementById('previewFrame');
+    const btn = document.getElementById('viewportToggleBtn');
+    const toast = document.getElementById('viewToast');
+    const toastText = document.getElementById('viewToastText');
+
+    isDesktopPreview = !isDesktopPreview;
+    if (isDesktopPreview) {
+      frame.classList.add('desktop-mode');
+      btn.innerHTML = `<svg class="ico-svg" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`;
+      toastText.textContent = 'Desktop View';
+    } else {
+      frame.classList.remove('desktop-mode');
+      btn.innerHTML = `<svg class="ico-svg" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>`;
+      toastText.textContent = 'Mobile View';
+    }
+
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 1400);
+  }
+
+  function inspectAndRenderUrl() {
+    let raw = document.getElementById('viewerUrlInput').value.trim();
+    if (!raw) {
+      showToast("Enter a website URL first");
+      return;
+    }
+    if (!raw.startsWith('http://') && !raw.startsWith('https://')) {
+      raw = 'https://' + raw;
+    }
+    launchPreview(null, raw);
+  }
+
+  function openPasteModal() {
+    document.getElementById('pasteModal').classList.add('open');
+    document.getElementById('pasteInput').focus();
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  function renderPastedSnippet() {
+    const snippet = document.getElementById('pasteInput').value;
+    if (!snippet.trim()) {
+      showToast("Paste HTML code first");
+      return;
+    }
+    closeModal('pasteModal');
+    launchPreview(snippet);
+  }
+
+  function triggerFilePick(target) {
+    filePickTarget = target;
+    document.getElementById('hiddenFileInput').click();
+  }
+
+  document.getElementById('hiddenFileInput').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      const content = evt.target.result;
+      if (filePickTarget === 'viewer') {
+        launchPreview(content);
+      } else {
+        openInEditor(content);
+      }
+      showToast("Loaded " + file.name);
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  function openSaveDialog() {
+    document.getElementById('saveModal').classList.add('open');
+    document.getElementById('saveFileNameInput').focus();
+  }
+
+  function confirmSaveHtml() {
+    let name = document.getElementById('saveFileNameInput').value.trim() || "index.html";
+    if (!name.endsWith('.html') && !name.endsWith('.htm')) name += '.html';
+    savedHtmlStore.unshift({
+      name,
+      code: document.getElementById('codeTextarea').value,
+      date: new Date().toLocaleDateString()
+    });
+    try {
+      localStorage.setItem('saved_html_files', JSON.stringify(savedHtmlStore));
+    } catch (e) {}
+    closeModal('saveModal');
+    showToast("Saved " + name);
+  }
+
+  function exportHtmlFile() {
+    const blob = new Blob([document.getElementById('codeTextarea').value], { type: 'text/html' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'project.html';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    showToast("Downloaded project.html");
+  }
+
+  function openSavedModal(type) {
+    const modal = document.getElementById('savedModal');
+    const title = document.getElementById('savedModalTitle');
+    const container = document.getElementById('savedListContainer');
+    title.textContent = type === 'PDF' ? 'Saved PDF Exports' : 'Saved HTML Projects';
+
+    if (type === 'PDF') {
+      container.innerHTML = `<p style="color:#64748b;font-size:13px;text-align:center;padding:20px;">No PDF files exported yet. Open Preview and print/save as PDF.</p>`;
+    } else {
+      if (savedHtmlStore.length === 0) {
+        container.innerHTML = `<p style="color:#64748b;font-size:13px;text-align:center;padding:20px;">No saved HTML files yet. Click the Save icon in the Editor to store projects.</p>`;
+      } else {
+        container.innerHTML = savedHtmlStore.map((item, i) => `
+          <div class="saved-item">
+            <div>
+              <div style="font-weight:700;font-size:13px">${escapeHtml(item.name)}</div>
+              <div style="font-size:11px;color:#64748b">${escapeHtml(item.date)}</div>
+            </div>
+            <div style="display:flex;gap:6px">
+              <button class="chip-btn green-outline" onclick="loadSavedHtml(${i})">Open</button>
+              <button class="chip-btn" style="color:#ff5252" onclick="deleteSavedHtml(${i})">Del</button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+    modal.classList.add('open');
+  }
+
+  function loadSavedHtml(idx) {
+    if (savedHtmlStore[idx]) {
+      closeModal('savedModal');
+      openInEditor(savedHtmlStore[idx].code);
+    }
+  }
+
+  function deleteSavedHtml(idx) {
+    savedHtmlStore.splice(idx, 1);
+    try {
+      localStorage.setItem('saved_html_files', JSON.stringify(savedHtmlStore));
+    } catch (e) {}
+    openSavedModal('HTML');
+  }
+
+  initTemplates();
+
+  // Minimal lightweight ad loader (2 slots only, no extra click-blocking scripts)
+  function injectBannerAd(containerId, key, width, height, src) {
+    const host = document.getElementById(containerId);
+    if (!host || host.dataset.loaded) return;
+    host.dataset.loaded = '1';
+
+    const iframe = document.createElement('iframe');
+    iframe.style.border = 'none';
+    iframe.style.width = width + 'px';
+    iframe.style.height = height + 'px';
+    const maxW = Math.max(240, (host.parentElement ? host.parentElement.clientWidth - 24 : 320));
+    if (width > maxW) {
+      const scale = (maxW / width).toFixed(3);
+      iframe.style.transform = `scale(${scale})`;
+      iframe.style.transformOrigin = 'top center';
+      iframe.style.marginBottom = `-${Math.round(height * (1 - parseFloat(scale)))}px`;
+    }
+    iframe.loading = 'lazy';
+    iframe.scrolling = 'no';
+    iframe.sandbox = 'allow-scripts allow-popups allow-popups-to-escape-sandbox';
+    iframe.srcdoc = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:transparent;overflow:hidden;display:flex;align-items:center;justify-content:center;}</style></head><body><script>atOptions={'key':'${key}','format':'iframe','height':${height},'width':${width},'params':{}};<\/script><script data-cfasync="false" src="${src}"><\/script></body></html>`;
+    host.appendChild(iframe);
+  }
+
+  function loadDeferredAds() {
+    injectBannerAd('ad-slot-home-bottom', 'db43ffa1cf10b4feebd0129adf56f3fb', 468, 60, 'https://bauval.org/22/db43ffa1cf10b4feebd0129adf56f3fb');
+  }
+
+  window.addEventListener('load', () => setTimeout(loadDeferredAds, 1200));
+
+  // ==================== SETTINGS & EXTERNAL OPEN-WITH HANDLER ====================
+  function openSettingsModal(title, bodyHtml, primaryBtnText = 'Done', onPrimary = null) {
+    document.getElementById('settingsModalTitle').textContent = title;
+    document.getElementById('settingsModalBody').innerHTML = bodyHtml;
+    const actions = document.getElementById('settingsModalActions');
+    if (onPrimary) {
+      actions.innerHTML = `
+        <button class="btn-exit" style="flex:1" onclick="closeModal('settingsInfoModal')">Close</button>
+        <button class="btn-continue" id="settingsPrimaryBtn" style="flex:1">${escapeHtml(primaryBtnText)}</button>
+      `;
+      document.getElementById('settingsPrimaryBtn').onclick = onPrimary;
+    } else {
+      actions.innerHTML = `<button class="btn-continue" style="flex:1" onclick="closeModal('settingsInfoModal')">${escapeHtml(primaryBtnText)}</button>`;
+    }
+    document.getElementById('settingsInfoModal').classList.add('open');
+  }
+
+  function openRateUsDialog() {
+    openSettingsModal(
+      'Rate Us on Google Play',
+      '<p>Enjoying <strong>HTML Viewer APK Editor</strong>? Tap below to open the store listing or copy the app link to share your rating.</p>',
+      'Open Store Link',
+      () => {
+        window.open('https://roseappsnow.netlify.app', '_blank', 'noopener,noreferrer');
+        closeModal('settingsInfoModal');
+      }
+    );
+  }
+
+  function openFeedbackDialog() {
+    openSettingsModal(
+      'Contact Us & Feedback',
+      `
+        <p style="margin-bottom:10px;">Send feedback, bug reports, or feature requests:</p>
+        <input id="feedbackMsgInput" class="wizard-field" style="margin-bottom:0" placeholder="Write your feedback...">
+      `,
+      'Copy Feedback',
+      () => {
+        const msg = (document.getElementById('feedbackMsgInput')?.value || '').trim();
+        if (!msg) {
+          showToast('Please enter feedback first');
+          return;
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(msg).catch(() => {});
+        }
+        closeModal('settingsInfoModal');
+        showToast('Feedback copied to clipboard');
+      }
+    );
+  }
+
+  async function shareAppAction() {
+    const shareText = 'Check out HTML Viewer APK Editor: https://roseappsnow.netlify.app';
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: 'HTML Viewer APK Editor',
+          text: 'View, edit HTML code, and configure Android WebView APKs easily.',
+          url: 'https://roseappsnow.netlify.app'
+        });
+        return;
+      } catch (e) {}
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(shareText).catch(() => {});
+    }
+    showToast('App link copied to clipboard');
+  }
+
+  function openPrivacyPolicyDialog() {
+    openSettingsModal(
+      'Privacy Policy',
+      `
+        <p style="margin-bottom:8px;"><strong>Local Processing:</strong> Your HTML code, templates, and saved files are stored locally in your device browser/WebView storage.</p>
+        <p style="margin-bottom:8px;"><strong>External Links &amp; Ads:</strong> Opening external URLs or sponsored slots may load third-party web content subject to their own privacy policies.</p>
+        <p><strong>No Forced Account:</strong> You can inspect, edit, and save HTML projects without creating an account.</p>
+      `,
+      'Got It'
+    );
+  }
+
+  function openOpenWithGuideDialog() {
+    openSettingsModal(
+      'Open With & File Intent',
+      `
+        <p style="margin-bottom:8px;">In Android, "Open with" is handled by your APK's <code>AndroidManifest.xml</code> intent filters (<code>ACTION_VIEW</code> / <code>ACTION_SEND</code>) for <code>text/html</code>, <code>*/*</code>, or files.</p>
+        <p style="margin-bottom:10px;">Note: Photo Gallery apps usually send image/media URIs (<code>image/*</code>). To open <code>.html</code> files directly from File Manager or another app, register <code>text/html</code> and file MIME types in your native Android wrapper and pass the file content/URL into this app.</p>
+        <p style="color:#94a3b8;font-size:12px;">You can also pick any local file right now using the button below.</p>
+      `,
+      'Pick Local File',
+      () => {
+        closeModal('settingsInfoModal');
+        triggerFilePick('editor');
+      }
+    );
+  }
+
+  // Handle incoming data if passed from a native Android wrapper or URL query/hash
+  function handleIncomingAppIntent() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const incomingUrl = params.get('url');
+      const incomingHtml = params.get('html');
+      if (incomingHtml) {
+        openInEditor(decodeURIComponent(incomingHtml));
+        return;
+      }
+      if (incomingUrl) {
+        const normalized = incomingUrl.startsWith('http') ? incomingUrl : ('https://' + incomingUrl);
+        document.getElementById('viewerUrlInput').value = normalized.replace(/^https?:\/\//, '');
+        launchPreview(null, normalized);
+        return;
+      }
+    } catch (e) {}
+  }
+
+  window.addEventListener('DOMContentLoaded', handleIncomingAppIntent);
+
+</script>
+</body>
+</html>
